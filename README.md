@@ -18,9 +18,9 @@ coder update <workspace> --parameter dotfiles_uri=https://github.com/rgarber11/d
 ```
 
 `dotup` inside the workspace re-resolves the latest Neovim, difftastic,
-fastfetch, and chafa releases, pulls the zsh plugins, and runs `herdr update`.
-Every start otherwise touches the network only for apt to top up whatever
-`/usr` lost on restart.
+fastfetch, and chafa releases and pulls the zsh plugins. Both workspace
+startup and `dotup` install Herdr 0.9.5 if it is missing or a different
+version is installed.
 
 The Coder template owns CLIProxyAPI and the `gpt_code` launcher. Run
 `ai-auth cli-proxy login` once per user to configure it; use

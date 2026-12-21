@@ -109,7 +109,7 @@ echo "chafa_probe=$(chafa --help 2>/dev/null | grep -c -- --probe || echo 0)"
 echo "fasterfetch=$(command -v fasterfetch || echo none)"
 echo "fasterfetch_help=$(fasterfetch --help >/dev/null 2>&1 && echo ok || echo fail)"
 echo "fastfetch=$(command -v fastfetch || echo none)"
-echo "herdr=$(command -v herdr || echo none)"
+echo "herdr=$(herdr --version || echo none)"
 # The clipboard helper cannot be executed here the way fasterfetch is: it dials
 # the desktop portal, which does not exist in the test container, so running it
 # would block until nc gives up. Check the link and the exec bit instead -- the
@@ -169,7 +169,7 @@ echo "$CHECKS"
 assert_not_contains "nvim installed"      "nvim=none"      "$CHECKS"
 assert_not_contains "difftastic installed" "difft=none"    "$CHECKS"
 assert_not_contains "fastfetch installed" "fastfetch=none" "$CHECKS"
-assert_not_contains "herdr installed"     "herdr=none"     "$CHECKS"
+assert_contains "pinned herdr installed" $'\nherdr=herdr 0.9.5\n' "$CHECKS"
 assert_not_contains "netcat installed" "nc=none" "$FIRST"
 assert_contains "nvim is under ~/.local"  "nvim=/home/coder/.local/bin/nvim" "$CHECKS"
 assert_contains "chafa is the ~/.local build, not noble's 1.14" \

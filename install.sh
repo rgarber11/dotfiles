@@ -18,8 +18,8 @@ usage: install.sh [--profile <headless|arch>] [--upgrade]
   --profile   Which profile to install. Auto-detected as "headless" inside a
               Coder workspace; "arch" must always be passed explicitly so this
               can never clobber a desktop by accident.
-  --upgrade   Re-resolve the latest release of every ~/.local tool, pull the
-              zsh plugins, and run `herdr update`. Never runs automatically.
+  --upgrade   Refresh unpinned ~/.local tools and pull the zsh plugins.
+              Herdr stays at the pinned version. Never runs automatically.
 EOF
 }
 
