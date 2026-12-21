@@ -790,6 +790,51 @@ assert_equal "a stable build is replaced even when the registry lookup fails" \
 
 kill "$T3UP_LISTENER_PID" 2>/dev/null || true
 
+# T3 server start. Nothing listens on this port, so the step starts this t3
+# stub, which records the sandbox setting and then listens just long enough for
+# the step to see the port open. The listener's old port can't be reused: its
+# closed connections would block the bind for a minute.
+t3serve_port="$(python3 -c '
+import socket
+s = socket.socket()
+s.bind(("127.0.0.1", 0))
+print(s.getsockname()[1])')"
+t3serve_home="$TMP/t3serve-home"
+mkdir -p "$t3serve_home/.local/lib/node_modules/t3" "$t3serve_home/.local/bin"
+printf '{\n  "version": "0.1.1-nightly.1"\n}\n' \
+  > "$t3serve_home/.local/lib/node_modules/t3/package.json"
+cat > "$t3serve_home/.local/bin/t3" <<'SH'
+#!/usr/bin/env sh
+printf '%s\n' "${T3CODE_SERVER_BROWSER_SANDBOX-unset}" > "$HOME/sandbox"
+exec python3 -c '
+import socket, sys
+s = socket.socket()
+s.bind(("127.0.0.1", int(sys.argv[1])))
+s.listen()
+s.settimeout(10)
+s.accept()
+' "$5"
+SH
+chmod +x "$t3serve_home/.local/bin/t3"
+t3serve_out="$(
+  unset T3CODE_SERVER_BROWSER_SANDBOX
+  t3up_bin="$t3serve_home/.local/bin:$t3up_bin"
+  t3up_port="$t3serve_port"
+  run_t3_install_step "$t3serve_home" 0.1.1-nightly.1 2>&1
+)"
+assert_contains "the T3 server starts" "t3: serving on 0.0.0.0:$t3serve_port" "$t3serve_out"
+assert_equal "the T3 server starts with Chrome's sandbox off" \
+  0 "$(cat "$t3serve_home/sandbox" 2>/dev/null)"
+
+if command -v zsh >/dev/null 2>&1; then
+  t3env_dir="$TMP/t3env"
+  mkdir -p "$t3env_dir"
+  ln -s "$REPO/headless/zshenv" "$t3env_dir/.zshenv"
+  assert_equal "a server started over ssh gets Chrome's sandbox off" 0 \
+    "$(env -u T3CODE_SERVER_BROWSER_SANDBOX ZDOTDIR="$t3env_dir" \
+       zsh -c 'sh -c "echo \$T3CODE_SERVER_BROWSER_SANDBOX"')"
+fi
+
 # acli login. A stub already in ~/.local/bin keeps the step off the network;
 # it records its argv and stdin so the test can check where the token went.
 acli_home="$TMP/acli-home"

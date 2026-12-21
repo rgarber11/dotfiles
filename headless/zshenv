@@ -7,3 +7,8 @@
 #
 # Do NOT unset GIT_SSH_COMMAND or GIT_ASKPASS: Coder relies on both.
 unset GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
+
+# T3's desktop app starts its own `t3 serve` over a non-interactive ssh command,
+# which reads this file but not .zshrc. Chrome's sandbox can't start on these
+# nodes; headless/setup/60-t3code.sh has the reason and the trade-off.
+export T3CODE_SERVER_BROWSER_SANDBOX="${T3CODE_SERVER_BROWSER_SANDBOX:-0}"

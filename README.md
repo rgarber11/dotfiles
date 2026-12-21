@@ -47,6 +47,14 @@ prints points at the pod IP. `dotup` upgrades `t3` to the newest nightly but
 leaves a running server alone, so the new build takes over on the next
 workspace start.
 
+T3's preview browser runs without Chrome's sandbox in a workspace
+(`T3CODE_SERVER_BROWSER_SANDBOX=0`, set in `60-t3code.sh` and `headless/zshenv`),
+because the Talos nodes disable the user namespaces it needs. `t3 browser setup`
+can't fix that: it only handles AppArmor, which the nodes don't run. A page that
+exploits Chrome can reach whatever the workspace user can, so avoid pointing the
+preview at untrusted sites. To turn the sandbox back on once the nodes allow user
+namespaces, remove both settings and restart the T3 server.
+
 Before the server starts, `headless/setup/55-t3code-providers.sh` adds a T3
 Claude provider instance for each non-default profile that
 `ai-auth claude list` shows as logged in, pointed at `~/.claude-<name>`. It

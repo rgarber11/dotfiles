@@ -79,10 +79,20 @@ start_t3code() {
   # The pinned port matters too: without --port, t3 scans upward from 3773,
   # and the forwarded URL would change whenever that port was taken.
   #
+  # T3CODE_SERVER_BROWSER_SANDBOX=0 runs T3's preview browser without Chrome's
+  # sandbox. The sandbox needs user namespaces, which the Talos nodes turn off
+  # (user.max_user_namespaces=0), so Chrome otherwise exits with "No usable
+  # sandbox". T3 blames AppArmor and suggests `t3 browser setup`, but there is
+  # no AppArmor here and that command changes nothing. The cost is that a page
+  # exploiting Chrome gets everything this user can reach, with only the pod
+  # around it. headless/zshenv sets the same for servers T3 starts over SSH.
+  #
   # setsid and full stdio redirection detach it from the startup script. A
   # background child that keeps the script's stdout or stderr open stops the
   # Coder agent from ever seeing the startup script finish.
-  (cd "$HOME" && setsid t3 serve --host 0.0.0.0 --port "$port" "$HOME" \
+  (cd "$HOME" &&
+    T3CODE_SERVER_BROWSER_SANDBOX="${T3CODE_SERVER_BROWSER_SANDBOX:-0}" \
+      setsid t3 serve --host 0.0.0.0 --port "$port" "$HOME" \
       >"$log" 2>&1 </dev/null &)
 
   for _ in $(seq 1 30); do
